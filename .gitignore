@@ -8,3 +8,11 @@ coverage/
 .env.*
 !.env.example
 npm-debug.log*
+
+# Agent & machine-local state
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+AGENTS.override.md
+opencode.local.json
+.agents/context/
