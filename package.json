@@ -7,7 +7,7 @@
   "author": "Alberto Duran",
   "keywords": ["astro", "astro-component", "daisyui", "tailwindcss", "ui-kit", "components", "echarts", "mermaid"],
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.23.4"
   },
   "sideEffects": ["*.css", "./src/runtime/*.ts"],
   "files": ["src", "README.md", "LICENSE"],
@@ -45,28 +45,28 @@
   },
   "dependencies": {
     "fast-glob": "^3.3.3",
-    "hast-util-from-html": "^2.0.3",
-    "hast-util-select": "^6.0.4",
-    "hast-util-to-html": "^9.0.5",
-    "postcss": "^8.5.15",
+    "hast-util-from-html": "^2.1.0",
+    "hast-util-select": "^7.0.0",
+    "hast-util-to-html": "9.0.5",
+    "postcss": "^8.5.35",
     "typescript": "^6.0.3",
-    "unist-util-visit": "^5.1.0"
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/hast": "^3.0.4",
-    "@types/node": "^26.0.0",
-    "astro": "^7.0.3",
-    "daisyui": "^5.5.23",
+    "@types/hast": "^3.0.5",
+    "@types/node": "^26.6.12",
+    "astro": "^7.5.3",
+    "daisyui": "^5.8.3",
     "echarts": "6.1.0",
-    "eslint": "^10.5.0",
-    "eslint-plugin-astro": "^1.7.0",
-    "globals": "^17.7.0",
-    "prettier": "^3.8.3",
-    "tailwindcss": "^4.3.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-astro": "^3.2.3",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.62.0",
-    "vitest": "^4.1.9"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
   },
   "publishConfig": {
     "access": "restricted"

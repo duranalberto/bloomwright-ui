@@ -135,7 +135,7 @@ time via injected pipelines.
 - **NFR4 — Deterministic logic.** FR-L resolvers are unit-testable without a DOM.
 - **NFR5 — Accessibility.** Interactive components expose correct ARIA roles/labels
   (dialog/popover, step `aria-current`, list link labels).
-- **NFR6 — Node ≥ 22.13.
+- **NFR6 — Node ≥ 22.23.4.
 
 ## 6. Architecture
 

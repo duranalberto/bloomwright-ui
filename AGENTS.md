@@ -26,7 +26,7 @@
 
 ## Environment & Commands
 
-> Tier 1 (`native`): runs directly on the macOS host with Node `22` (`>=22.13.0` per `package.json`, pinned in `mise.toml`). No Dev Container.
+> Tier 1 (`native`): runs directly on the macOS host with Node `22` (`>=22.23.4` per `package.json`, pinned in `mise.toml`). No Dev Container.
 
 ```bash
 # Typecheck, unit tests, and leaf-invariant guard:

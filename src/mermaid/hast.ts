@@ -138,10 +138,11 @@ function parseColorDeclarations(styleStr: string): Map<string, string> {
  */
 function childSelector(el: HastElement): string {
   const tag = el.tagName;
-  const classes: string[] = Array.isArray(el.properties?.className)
-    ? (el.properties.className as string[])
-    : typeof el.properties?.className === "string"
-      ? el.properties.className.split(" ").filter(Boolean)
+  const className: unknown = el.properties?.className;
+  const classes: string[] = Array.isArray(className)
+    ? (className as string[])
+    : typeof className === "string"
+      ? className.split(" ").filter(Boolean)
       : [];
 
   if (tag === "rect" && classes.includes("basic")) return "rect.basic";
@@ -183,10 +184,11 @@ export function hoistInlineColorsToCss(
   const rules: string[] = [];
 
   visit(root, "element", (node: HastElement) => {
-    const classes: string[] = Array.isArray(node.properties?.className)
-      ? (node.properties.className as string[])
-      : typeof node.properties?.className === "string"
-        ? node.properties.className.split(" ").filter(Boolean)
+    const className: unknown = node.properties?.className;
+    const classes: string[] = Array.isArray(className)
+      ? (className as string[])
+      : typeof className === "string"
+        ? className.split(" ").filter(Boolean)
         : [];
 
     // Only process .node groups with an id
