@@ -5,7 +5,8 @@ import type {
   Text as HastText,
 } from "hast";
 import { fromHtml } from "hast-util-from-html";
-import { visit } from "unist-util-visit";
+import { toHtml } from "hast-util-to-html";
+import { SKIP, visit } from "unist-util-visit";
 
 export function createHastElement(
   tagName: string,
@@ -15,8 +16,52 @@ export function createHastElement(
   return { type: "element", tagName, properties, children };
 }
 
+/** Attributes (hast property names) whose value is navigated to or animated. */
+const URL_PROPS = [
+  "href",
+  "xLinkHref",
+  "src",
+  "action",
+  "formAction",
+  "to",
+  "from",
+  "by",
+  "values",
+];
+
+/** Browsers ignore whitespace and control characters inside a URL scheme. */
+function isScriptUrl(value: string): boolean {
+  return Array.from(value)
+    .filter((char) => {
+      const code = char.codePointAt(0)!;
+      return code > 0x20 && (code < 0x7f || code > 0x9f) && !/\s/.test(char);
+    })
+    .join("")
+    .toLowerCase()
+    .startsWith("javascript:");
+}
+
+function removeActiveAttributes(node: HastElement): void {
+  const props = node.properties;
+  if (!props) return;
+
+  for (const name of Object.keys(props)) {
+    if (/^on/i.test(name)) delete props[name];
+  }
+
+  for (const name of URL_PROPS) {
+    const value = props[name];
+    if (value === undefined || value === null) continue;
+    const text = Array.isArray(value) ? value.join(";") : String(value);
+    // `values` is a semicolon-separated list; any entry can be applied.
+    const candidates = name === "values" ? text.split(";") : [text];
+    if (candidates.some(isScriptUrl)) delete props[name];
+  }
+}
+
 /**
- * Removes <script> tags from the HAST tree for security.
+ * Removes active content from the HAST tree for security: <script> elements,
+ * `on*` event handlers and `javascript:` URLs.
  */
 export function stripScripts(tree: HastRoot | HastElement): void {
   visit(
@@ -25,7 +70,11 @@ export function stripScripts(tree: HastRoot | HastElement): void {
     (node: HastElement, index, parent: HastParent | undefined) => {
       if (node.tagName === "script" && parent && typeof index === "number") {
         parent.children.splice(index, 1);
+        // Revisit this index: the next sibling has shifted into it.
+        return [SKIP, index];
       }
+      removeActiveAttributes(node);
+      return undefined;
     },
   );
 }
@@ -303,8 +352,8 @@ export function updateHastIds(
       }
     }
 
-    // 3. Update href/xlinkHref for <use> or links
-    const links = ["href", "xlinkHref"];
+    // 3. Update href/xLinkHref for <use> or links
+    const links = ["href", "xLinkHref"];
     for (const attr of links) {
       const val = node.properties[attr];
       if (typeof val === "string") {
@@ -330,4 +379,18 @@ export function flattenElements(tree: HastRoot | HastElement): HastElement[] {
     elements.push(node);
   });
   return elements;
+}
+
+/**
+ * Serializes an SVG element to markup that survives a re-parse.
+ *
+ * In the SVG space `toHtml` writes a label's `<br>` as `<br></br>`, and HTML
+ * parsers read the `</br>` as a second break. Only `<br>` is self-closed: a
+ * self-closed `<span/>` or `<p/>` would be misread as an unclosed tag.
+ */
+export function serializeSvg(node: HastElement): string {
+  return toHtml(node, { space: "svg" }).replace(
+    /<br((?:\s+[^\s"'<>/=]+(?:="[^"]*"|='[^']*')?)*)\s*><\/br>/g,
+    "<br$1/>",
+  );
 }

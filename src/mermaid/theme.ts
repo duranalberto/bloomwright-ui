@@ -277,7 +277,8 @@ export function generateMermaidTheme(
 
     // ── Core node/arrow tokens ────────────────────────────────────────────
     primaryColor: primary,
-    primaryTextColor: textOnPrimary,
+    // Mermaid also uses this for labels outside nodes, on the page surface.
+    primaryTextColor: textOnBase2,
     primaryBorderColor: mixHex(primary, darkMode ? "#000000" : "#ffffff", 0.2),
     secondaryColor: secondary,
     secondaryTextColor: textOnSecondary,
@@ -289,6 +290,15 @@ export function generateMermaidTheme(
     tertiaryColor: base300,
     tertiaryTextColor: textOnBase3,
     tertiaryBorderColor: border,
+
+    // ── Quadrant chart ────────────────────────────────────────────────────
+    // Mermaid derives these from primaryTextColor, but the quadrant fills
+    // derive from primaryColor, so the text must contrast with primary.
+    quadrant1TextFill: textOnPrimary,
+    quadrant2TextFill: textOnPrimary,
+    quadrant3TextFill: textOnPrimary,
+    quadrant4TextFill: textOnPrimary,
+    quadrantPointTextFill: textOnPrimary,
 
     // ── Global text / line ────────────────────────────────────────────────
     textColor: textOnBase,

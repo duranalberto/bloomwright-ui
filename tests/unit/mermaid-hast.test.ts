@@ -65,3 +65,64 @@ describe("mermaid HAST utilities", () => {
     expect(html).not.toContain("#old");
   });
 });
+
+describe("mermaid SVG cleanup", () => {
+  const svg = (body: string) =>
+    parseSvgToHast(
+      `<svg id="x" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">${body}</svg>`,
+    );
+  const clean = (body: string): string => {
+    const root = svg(body);
+    stripScripts(root);
+    return toHtml(root, { space: "svg" });
+  };
+
+  it("removes every one of several adjacent scripts", () => {
+    const html = clean(
+      "<script>a()</script><script>b()</script><script>c()</script><g/>",
+    );
+    expect(html).not.toContain("<script");
+    expect(html).toContain("<g");
+  });
+
+  it("removes event handlers, including inside foreignObject", () => {
+    const html = clean(
+      `<g onclick="a()" onmouseover="b()"><rect onClick="c()"/></g><foreignObject><div xmlns="http://www.w3.org/1999/xhtml" onclick="d()" onmouseover="e()">label</div></foreignObject>`,
+    );
+    expect(html).not.toMatch(/\son[a-z]+=/i);
+    expect(html).toContain("label");
+  });
+
+  it("removes javascript: URLs from link and animation attributes", () => {
+    const html = clean(
+      [
+        `<a href="javascript:x"><text>a</text></a>`,
+        `<a xlink:href="JavaScript:x"><text>b</text></a>`,
+        `<a href=" java&#10;script:x"><text>c</text></a>`,
+        `<set attributeName="href" to="javascript:x"/>`,
+        `<animate attributeName="href" from="javascript:x" by="javascript:x" values="#a; javascript:x"/>`,
+        `<foreignObject><form xmlns="http://www.w3.org/1999/xhtml" action="javascript:x"><button formaction="javascript:x">go</button><img src="javascript:x"/></form></foreignObject>`,
+      ].join(""),
+    );
+    expect(html.toLowerCase().replace(/&#xa;|\s/g, "")).not.toContain(
+      "javascript:",
+    );
+    expect(html).toContain('<set attributeName="href"></set>');
+  });
+
+  it("keeps ordinary links, id references and mailto", () => {
+    const html = clean(
+      `<a href="https://example.com/a"><text>a</text></a><use xlink:href="#id"/><a href="mailto:a@example.com"><text>m</text></a>`,
+    );
+    expect(html).toContain('href="https://example.com/a"');
+    expect(html).toContain('xlink:href="#id"');
+    expect(html).toContain('href="mailto:a@example.com"');
+  });
+
+  it("renames xlink:href references along with the ids", () => {
+    const root = svg(`<g id="old-node"/><use xlink:href="#old-node"/>`);
+    updateHastIds(root, "x", "y");
+    updateHastIds(root, "old", "new");
+    expect(toHtml(root, { space: "svg" })).toContain('xlink:href="#new-node"');
+  });
+});

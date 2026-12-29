@@ -40,8 +40,15 @@
  *         instead of reloading scripts, fixing chunk-request timeouts. Bump
  *         covers the (expected-null but unverified) chance that removing the
  *         per-theme full page reload subtly changes output bytes.
+ *
+ * v4.10 — labels outside nodes use the base-surface text colour, cache keys
+ *         include the palettes, and SVG cleanup removes every script, event
+ *         handler and javascript: link.
+ *
+ * v4.11 — label line breaks serialize as <br/>, so reused published SVGs no
+ *         longer double them or grow their style block.
  */
-export const RENDERER_VERSION = "v4.9";
+export const RENDERER_VERSION = "v4.11";
 
 /**
  * Default subfolder (inside .astro/) for the on-disk SVG cache.

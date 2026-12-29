@@ -184,7 +184,7 @@ export function mermaidRenderer(
           svgBus,
           manifestBus,
           themes,
-          RENDERER_VERSION,
+          cacheVersion,
           site,
           {
             render,

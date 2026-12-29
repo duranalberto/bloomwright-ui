@@ -10,9 +10,9 @@
  * bloomwright-mdx calls this without knowing how the SVG was made — it only
  * hands over the code and emits the returned HTML.
  */
-import { toHtml } from "hast-util-to-html";
 import type { DiagramCacheStore } from "../shared/cache.ts";
 import { resolvePreparedMermaidDiagram } from "./build-context.ts";
+import { serializeSvg } from "./hast.ts";
 import type { RegisteredDiagram } from "./pipeline.ts";
 
 function escapeHtml(value: string): string {
@@ -38,7 +38,7 @@ function getDiagramDimensions(
 
 function serializeInlineSvg(diagram: RegisteredDiagram): string | null {
   if (diagram.node.tagName !== "svg") return null;
-  return toHtml(diagram.node, { space: "svg" });
+  return serializeSvg(diagram.node);
 }
 
 /**

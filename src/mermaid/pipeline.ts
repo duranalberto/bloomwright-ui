@@ -28,18 +28,18 @@
 
 import type { AstroIntegrationLogger } from "astro";
 import type { Element as HastElement } from "hast";
-import { toHtml } from "hast-util-to-html";
 import { createHash } from "node:crypto";
 import fsAsync from "node:fs/promises";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 import { fileURLToPath } from "node:url";
-import type { DiagramCacheStore } from "../shared/cache.ts";
+import { hashConfig, type DiagramCacheStore } from "../shared/cache.ts";
 import { BuildLogger } from "./build-logger.ts";
 import {
   createHastElement,
   parseSvgToHast,
   sanitizeStyleAttributes,
+  serializeSvg,
   stripScripts,
 } from "./hast.ts";
 import { isFallbackSvg } from "./renderers.ts";
@@ -139,6 +139,19 @@ export function finalizeRegisteredDiagram(
   };
 }
 
+/**
+ * Fingerprint of the palettes. Theme order matters (the first theme is the
+ * base); property order within a palette does not.
+ */
+function hashThemes(themes: Map<string, MermaidPalette>): string {
+  return hashConfig({
+    themes: Array.from(themes, ([name, palette]) => [
+      name,
+      Object.entries(palette).sort(([a], [b]) => a.localeCompare(b)),
+    ]),
+  });
+}
+
 function makeFallbackNode(): HastElement {
   return createHastElement("div", { className: ["mermaid-error"] }, [
     { type: "text", value: "Failed to render Mermaid diagram." },
@@ -181,15 +194,20 @@ function stripStandaloneCss(svgEl: HastElement): void {
     );
   });
 
-  for (const child of svgEl.children) {
-    if (child.type !== "element" || child.tagName !== "style") continue;
+  // Undo exactly what appendStandaloneBackgroundCss added: the block and the
+  // newline before it, or the whole <style> when the block was all it held.
+  svgEl.children = svgEl.children.filter((child) => {
+    if (child.type !== "element" || child.tagName !== "style") return true;
     const first = child.children[0];
-    if (!first || first.type !== "text") continue;
-    first.value = first.value.replace(
-      /\/\* mermaid-standalone-theme:start \*\/[\s\S]*?\/\* mermaid-standalone-theme:end \*\//g,
+    if (!first || first.type !== "text") return true;
+    const stripped = first.value.replace(
+      /\n?\/\* mermaid-standalone-theme:start \*\/[\s\S]*?\/\* mermaid-standalone-theme:end \*\//g,
       "",
     );
-  }
+    const onlyOurs = stripped === "" && first.value !== "";
+    first.value = stripped;
+    return !onlyOurs;
+  });
 }
 
 function appendStandaloneBackgroundCss(
@@ -281,7 +299,7 @@ function serializeSvgAsset(
   if (variant === "dark") appendDarkThemeCss(svg);
   appendStandaloneBackgroundCss(svg, backgroundColor, variant);
   prependStandaloneBackgroundRect(svg, backgroundColor);
-  return toHtml(svg, { space: "svg" });
+  return serializeSvg(svg);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -292,7 +310,8 @@ export class DiagramPipeline {
   private readonly svgBus: DiagramCacheStore<HastElement>;
   private readonly manifestBus: DiagramCacheStore<RegisteredDiagram>;
   private readonly themes: Map<string, MermaidPalette>;
-  private readonly rendererVersion: string;
+  /** Renderer version plus palette fingerprint; seeds every cache key. */
+  private readonly keyVersion: string;
   private readonly config: PipelineConfig;
   private readonly fixtureMode: boolean;
   private readonly buildLogger: BuildLogger;
@@ -315,7 +334,7 @@ export class DiagramPipeline {
     this.svgBus = svgBus;
     this.manifestBus = manifestBus;
     this.themes = themes;
-    this.rendererVersion = rendererVersion;
+    this.keyVersion = `${rendererVersion}-${hashThemes(themes)}`;
     this.config = config;
     this.fixtureMode = config.fixture;
     this.buildLogger = new BuildLogger({
@@ -364,7 +383,7 @@ export class DiagramPipeline {
     code: string,
   ): Promise<RegisteredDiagram> {
     const fixtureMode = this.fixtureMode;
-    const cacheKey = buildCacheKey(code, this.rendererVersion);
+    const cacheKey = buildCacheKey(code, this.keyVersion);
     const assetHref = buildAssetHref(stableId, cacheKey);
     const assetHrefDark = buildDarkAssetHref(stableId, cacheKey);
 
@@ -543,7 +562,8 @@ export class DiagramPipeline {
     const chunks = chunkArray(items, chunkSize);
 
     for (let i = 0; i < chunks.length; i++) {
-      if (i > 0) {
+      // Fixtures render offline, so there is no rate limit to respect.
+      if (i > 0 && !this.fixtureMode) {
         this.buildLogger.logRateLimitPause(interChunkDelayMs / 1000);
         await sleep(interChunkDelayMs);
       }

@@ -53,7 +53,7 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: color-mix(in oklab, var(--color-base-content) 50%, transparent);
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
 }
 
 .ui-panel-scroll {
@@ -94,7 +94,7 @@ html.no-js .ui-panel-action-grid[data-no-js-single] {
   min-height: 44px;
   padding: 0.5rem 1rem;
   background-color: transparent;
-  color: color-mix(in oklab, var(--color-base-content) 40%, transparent);
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
   border: none;
   border-inline-end: var(--border) solid
     color-mix(in oklab, var(--color-base-content) 8%, transparent);
