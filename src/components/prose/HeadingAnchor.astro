@@ -11,10 +11,9 @@ import SVGIcon from "../primitive/SVGIcon.astro";
  * `components` map. The rendered tag comes from `resolveHeadingTag(as)`, the
  * same helper bloomwright-mdx's `createHeadingAnchorPlugin()` targets.
  *
- * FR-C4: the anchor + "copied" glyphs are supplied as props with built-in
- * inline defaults, so bloomwright-ui ships no icon *data* dependency
- * (`@data/icons` stays in the consuming app). Pass `linkIcon` / `checkIcon`
- * to override the defaults with your own design-system glyphs.
+ * The anchor and "copied" glyphs are props with built-in inline defaults, so
+ * bloomwright-ui has no icon *data* dependency. Pass `linkIcon` / `checkIcon`
+ * to use your own glyphs.
  */
 
 export interface Props {

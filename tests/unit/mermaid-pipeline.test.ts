@@ -103,7 +103,7 @@ describe("DiagramPipeline (fixture mode via option)", () => {
   });
 });
 
-describe("injected render pipeline (caller-owned port, SPEC §4.7)", () => {
+describe("injected render pipeline (caller-owned port)", () => {
   it("invokes the caller's pipeline with the batch + themes and uses its SVGs", async () => {
     const svgBus = createDiskCacheStore<Element>(
       MERMAID_CACHE_NAMESPACE,

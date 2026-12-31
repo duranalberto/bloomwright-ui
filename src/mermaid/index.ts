@@ -4,11 +4,11 @@
  * This is the "creation workflow": given diagram definitions (+ theme palettes
  * + a caller-owned render pipeline), it produces themed light/dark static SVGs
  * through a caller-owned cache and resolves prepared output at component render
- * time. It does NOT scan sources or register an Astro integration — that
- * extraction/glue layer lives in `bloomwright-mdx`, which drives this core.
+ * time. Source discovery is included; the `mermaidRenderer()` Astro integration
+ * that drives it is exported from `bloomwright-ui/mermaid-renderer`.
  *
- * Production SVGs come from an injected `MermaidRenderPipeline` (SPEC §4.7); the
- * built-in `fixtureRenderPipeline` is used only for dev/tests.
+ * Production SVGs come from an injected `MermaidRenderPipeline`; the built-in
+ * `fixtureRenderPipeline` is used only for dev/tests.
  */
 
 // ── Pipeline (batch orchestration + cache) ───────────────────────────────────
@@ -63,7 +63,7 @@ export type {
 // ── Themes + tuning constants ─────────────────────────────────────────────────
 export { LIGHT_PALETTE, DARK_PALETTE } from "./palette.ts";
 // Palette → Mermaid `themeVariables` — useful to a caller building its own
-// `MermaidRenderPipeline` (see the reference renderer in examples/reference).
+// `MermaidRenderPipeline`.
 export { generateMermaidTheme } from "./theme.ts";
 export {
   RENDERER_VERSION,

@@ -209,10 +209,10 @@ export function generateMermaidTheme(
     info, // 0: blue  (DaisyUI info)
     success, // 1: green (DaisyUI success)
     warning, // 2: amber (DaisyUI warning)
-    primary, // 3: brand red
-    secondary, // 4: brand amber
+    primary, // 3: primary
+    secondary, // 4: secondary
     mixHex(info, success, 0.5), // 5: teal  (info ↔ success blend)
-    accent, // 6: light amber
+    accent, // 6: accent
     mixHex(info, darkMode ? base200 : base300, 0.35), // 7: muted blue
     mixHex(success, darkMode ? base200 : base300, 0.35), // 8: muted green
     mixHex(warning, darkMode ? base200 : base300, 0.35), // 9: muted amber

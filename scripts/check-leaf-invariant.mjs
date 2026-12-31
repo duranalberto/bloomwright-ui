@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * bloomwright-ui invariant guard (SPEC.md §5 / NFR1).
+ * bloomwright-ui invariant guard.
  *
  * bloomwright-ui is the render core. It MAY depend on rendering libraries
  * (echarts, hast-util-*, unist-util-visit, postcss) and on `astro`, but it must
@@ -11,7 +11,7 @@
  *   2. import `bloomwright-mdx` — the dependency direction is app → mdx → ui, so
  *      a ui→mdx import would create a cycle; or
  *   3. read the ambient environment (`process.env` / `loadEnv`) — every input is
- *      a factory/option argument (options-first, SPEC §4.6), so the caller's
+ *      a factory/option argument (options-first), so the caller's
  *      injected render pipeline owns any credentials.
  *
  * Only real module specifiers are inspected for (1)/(2). For (3), comments are

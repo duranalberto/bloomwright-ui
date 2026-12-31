@@ -1,23 +1,19 @@
 /**
- * cache.ts — the caller-owned cache & storage port (SPEC §4.7 / FR-CACHE).
+ * cache.ts — the caller-owned cache & storage port.
  *
- * bloomwright-mdx owns the cache *addressing & coherence* scheme (namespace +
- * version + content-addressed key); the consuming application owns *where and how
- * the bytes are stored, shared, and retained*. That inversion is expressed by the
- * `DiagramCacheStore` port: the integration writes prepared diagrams through it in
- * `astro:build:start`, and the render bridge reads them back through it during
- * component prerendering (a separate module instance) — so a caller-supplied store
- * is the only shared state across that boundary.
+ * bloomwright-ui decides the keys; the consuming application decides where and
+ * how the values are stored, through `DiagramCacheStore`. The integration writes
+ * prepared diagrams through it in `astro:build:start`, and the render bridge
+ * reads them back during component prerendering (a separate module instance).
  *
- * Two logical namespaces, two lifetimes:
+ * Two Mermaid namespaces, two lifetimes:
  *   - durable SVG cache   → persists across builds (unchanged diagrams skip render)
  *   - ephemeral manifest  → cleared each build (holds every prepared diagram,
  *                           including failure placeholders)
  *
  * The store is a *dumb* key/value backend: it never interprets values and never
- * derives keys. Version invalidation of the durable cache is realized by the
- * pipeline building version into the key via `buildCacheKey` (below); the ephemeral
- * manifest is invalidated by `clear()` at build start.
+ * derives keys. The pipeline builds the version and palettes into each SVG cache
+ * key (`buildCacheKey` in mermaid/pipeline.ts).
  */
 import crypto from "node:crypto";
 import fsSync from "node:fs";
@@ -32,7 +28,7 @@ import path from "node:path";
 export interface DiagramCacheStore<T> {
   /** Storage bucket name (e.g. "mermaid-cache"). */
   readonly namespace: string;
-  /** Coherence seed; mixed into cache keys via `buildCacheKey`. */
+  /** Coherence seed, for backends that partition by version. */
   readonly version: string;
 
   get(key: string): Promise<T | null>;
@@ -58,12 +54,11 @@ export type CacheStoreFactory = <T>(
 /** Default namespaces used by the built-in disk adapter (all relocatable). */
 export const MERMAID_CACHE_NAMESPACE = "mermaid-cache"; // durable SVG cache
 export const MERMAID_MANIFEST_NAMESPACE = "mermaid-manifest"; // per-build manifest
-export const ECHARTS_CACHE_NAMESPACE = "echarts-cache"; // durable chart cache
+export const ECHARTS_CACHE_NAMESPACE = "echarts-cache"; // chart cache namespace (unused by this package)
 
 /**
- * Derive a versioned, content-addressed key. Bumping `version` (or passing a new
- * `configHash`) changes the key, so the durable cache misses and re-renders — this
- * is how `RENDERER_VERSION` invalidates the SVG cache without a directory wipe.
+ * Derive a versioned, content-addressed key from `version`, `content` and an
+ * optional `configHash`. The Mermaid pipeline uses its own `buildCacheKey`.
  */
 export function buildCacheKey(
   version: string,

@@ -56,14 +56,19 @@ export interface MermaidPalette {
 // ─────────────────────────────────────────────────────────────────────────────
 // Render service discriminated union
 //
+// Names the shape of the SVGs a pipeline returns, which selects the transform.
+//
 // Using a const enum-style object + union type keeps exhaustiveness checks
 // working without needing a TypeScript enum (which Vite/ESM handles poorly).
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const RenderService = {
-  /** Batched multi-theme worker — returns one SVG per theme per diagram. */
+  /**
+   * One SVG per theme per diagram, CSS scoped to a per-render id. Any renderer
+   * producing that shape uses this value, whether or not it is a Worker.
+   */
   CloudflareWorker: "Cloudflare Worker",
-  /** mermaid.ink public API — returns a single SVG with fixed `#mermaid-svg` id. */
+  /** SVGs with a fixed `mermaid-svg` root id, as the mermaid.ink API returns. */
   MermaidInk: "mermaid.ink",
   /** All providers failed — placeholder SVGs were substituted. */
   FailurePlaceholder: "failure-placeholders",
@@ -95,14 +100,10 @@ export interface MermaidRenderer {
 }
 
 /**
- * The caller-owned render port (SPEC §4.7). Production Mermaid SVGs are produced
- * by an EXTERNAL pipeline the consumer supplies via `bloomwrightMdx({ mermaid:
- * { render } })` — e.g. a Cloudflare Worker or a mermaid.ink client. It receives
- * a batch of diagrams plus the theme palettes and returns one SVG per theme per
- * diagram (the same `RenderResult` shape a `MermaidRenderer` produces).
- * bloomwright-ui itself only ever invokes its built-in `fixtureRenderPipeline`
- * (dev/tests); a reference production pipeline lives in the bloomwright-mdx
- * `examples/reference/` directory.
+ * The caller-owned render port, passed as `mermaidRenderer({ render })`. It
+ * receives a batch of diagrams plus the theme palettes and returns one SVG per
+ * theme per diagram. bloomwright-ui itself only invokes its built-in
+ * `fixtureRenderPipeline` (dev/tests).
  */
 export type MermaidRenderPipeline = (
   diagrams: Array<{ id: string; code: string }>,
@@ -110,9 +111,8 @@ export type MermaidRenderPipeline = (
 ) => Promise<RenderResult>;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Options-first config (SPEC §4.6 / FR-CFG). Batching is threaded from the
-// integration factory. Renderer endpoint/auth live entirely in the caller's
-// injected `MermaidRenderPipeline` — the library holds no service config.
+// Batching is an integration option. Renderer endpoints and credentials live in
+// the caller's `MermaidRenderPipeline`; the library holds no service config.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Fully-resolved batching/rate-limit tuning (defaults from constants.ts). */

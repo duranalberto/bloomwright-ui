@@ -26,7 +26,7 @@ afterAll(async () => {
   await rm(baseDir, { recursive: true, force: true });
 });
 
-describe("DiagramCacheStore — disk adapter (BMX-002)", () => {
+describe("DiagramCacheStore — disk adapter", () => {
   it("round-trips values via set/get/getSync", async () => {
     const store = createDiskCacheStore<Entry>(
       MERMAID_CACHE_NAMESPACE,
@@ -81,7 +81,7 @@ describe("DiagramCacheStore — disk adapter (BMX-002)", () => {
   });
 });
 
-describe("cache key derivation (BMX-002)", () => {
+describe("cache key derivation", () => {
   it("buildCacheKey is stable and version-sensitive", () => {
     const a = buildCacheKey("v1", "graph TD; A-->B");
     const b = buildCacheKey("v1", "graph TD; A-->B");
@@ -95,7 +95,7 @@ describe("cache key derivation (BMX-002)", () => {
   });
 });
 
-describe("cache port — caller-supplied store (BMX-002)", () => {
+describe("cache port — caller-supplied store", () => {
   it("accepts a custom in-memory DiagramCacheStore", async () => {
     const mem = new Map<string, Entry>();
     const store: DiagramCacheStore<Entry> = {

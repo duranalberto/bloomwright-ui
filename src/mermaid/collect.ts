@@ -6,7 +6,7 @@
  * extraction: the discovered `Map<stableId, code>` is handed to the render core
  * in the pipeline (`DiagramPipeline.prepareDiagrams`) — this layer never
  * renders. Discovery and render share the identical normalize → stableId
- * addressing (`./definition.ts`) so lookups always hit (FR-M1a).
+ * addressing (`./definition.ts`) so lookups always hit.
  */
 import {
   getMermaidStableId,
@@ -32,7 +32,7 @@ export function extractMermaidBlocks(content: string): string[] {
  * Merge every unique diagram authored across the given documents, keyed by
  * stableId. Discovers ` ```mermaid ` fences (any text) and statically
  * analyzable `defineMermaidDiagram()` calls (`.astro`/`.ts`/`.tsx`, via the AST
- * source-parser). A dynamic definition throws (FR-M1).
+ * source-parser). A dynamic definition throws.
  */
 export function collectMermaidDiagrams(
   documents: SourceDocument[],

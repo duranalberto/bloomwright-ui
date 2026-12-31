@@ -34,25 +34,14 @@
   max-width: none;
 }
 
-/* Force the inlined diagram to display in the SAME font metrics its label boxes
-   were measured with, instead of the page's UI font.
-
-   The render service sizes every htmlLabel `<foreignObject>` box from a live
-   getBoundingClientRect() and bakes the pixel width into the SVG (with
-   `white-space: nowrap`, so labels can neither wrap nor shrink). The page's
-   webfont is not installed on that service, so the boxes are measured with its
-   fallback sans-serif — Arial/Liberation metrics — even though the SVG's own
-   `<style>` may declare a different family. Opened standalone the asset looks
-   correct: the webfont isn't loaded there either, so labels fall back to Arial
-   and fit. But a page that loads the webfont resolves the inlined SVG's `.label`
-   to the (wider) real font and every nowrap label overflows its Arial-sized box
-   and clips. Overriding the family back to an Arial-class stack makes the
-   on-page rendering match the box measurements exactly — the same result the
-   standalone SVG shows — without re-rendering any asset. `!important` beats the
-   SVG's embedded `#mermaid-… .label` rule (higher specificity, but normal
-   importance); the spacing resets stop article body typography from leaking
-   into the foreignObject HTML and shifting the same metrics. Applies to the
-   reading-view figure and the popover clone (both carry this class). */
+/* Label `<foreignObject>` boxes are sized with the palette font while the
+   diagram renders, and their labels are `nowrap`, but this rule displays an
+   Arial-class stack, so the metrics can differ. Reconcile the two together,
+   with a visual check.
+   `!important` beats the SVG's embedded `#mermaid-… .label` rule (higher
+   specificity, normal importance). The spacing resets stop article typography
+   from leaking into the foreignObject HTML and shifting text metrics. Applies to
+   the reading-view figure and the popover clone (both carry this class). */
 .mermaid-diagram-image svg,
 .mermaid-diagram-image svg text,
 .mermaid-diagram-image svg tspan,

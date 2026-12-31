@@ -1,20 +1,15 @@
 /**
  * renderers.ts — the built-in fixture render pipeline + failure detection.
  *
- * Production rendering is CALLER-OWNED. The consumer passes a
- * `MermaidRenderPipeline` (SPEC §4.7) that turns diagram text into themed SVGs —
- * e.g. a Cloudflare Worker or a mermaid.ink client. bloomwright-ui ships only:
+ * Production rendering is CALLER-OWNED: the consumer passes a
+ * `MermaidRenderPipeline` that turns diagram text into themed SVGs.
+ * bloomwright-ui ships only:
  *
- *   - `fixtureRenderPipeline` — deterministic, network-free SVGs, used as the
- *     default when no pipeline is injected. It exists for tests and local dev;
- *     a real build should pass its own `mermaid.render`.
- *   - `isFallbackSvg` — detects the sentinel placeholder markup so the pipeline
- *     never persists a known-bad SVG into the durable cache.
- *
- * A reference Cloudflare Worker / mermaid.ink pipeline (deflate + pako encoding,
- * auth headers, 503 backoff, the provider chain) lives in the bloomwright-mdx
- * `examples/reference/` directory — copy it into your app and wire it through
- * `bloomwrightMdx({ mermaid: { render } })`.
+ *   - `fixtureRenderPipeline` — deterministic, network-free SVGs, used when no
+ *     pipeline is injected. It exists for tests and local dev; a real build
+ *     passes its own as `mermaidRenderer({ render })`.
+ *   - `isFallbackSvg` — detects placeholder markup so a known-bad SVG is never
+ *     persisted into the durable cache.
  */
 
 import {
@@ -87,8 +82,8 @@ function buildFixtureResult(
     results[diagram.id] = diagramResults;
   }
 
-  // Fixtures mimic the Cloudflare Worker's output shape (one stable-id SVG per
-  // theme with scoped CSS), so the transform selects the worker strategy.
+  // Fixtures scope their CSS to a per-render id, so this service value selects
+  // the matching transform.
   return { results, service: RenderService.CloudflareWorker };
 }
 
@@ -102,7 +97,7 @@ export const fixtureRenderPipeline: MermaidRenderPipeline = async (
 ) => buildFixtureResult(diagrams, themes);
 
 /**
- * SVGs that must NOT be cached — the sentinel worker error and our placeholder.
+ * SVGs that must NOT be cached: error sentinels and placeholders.
  * A caller-supplied pipeline may return these; the pipeline uses this to avoid
  * persisting a known-bad render into the durable cache.
  */

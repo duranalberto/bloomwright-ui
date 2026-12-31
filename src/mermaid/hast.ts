@@ -128,7 +128,7 @@ function collapseBreakRuns(parent: HastParent): void {
 
 /**
  * Browser HTML parsing treats serialized SVG/XHTML `<br></br>` as two line
- * breaks. Some render services already emit repeated break nodes for Mermaid
+ * breaks. Some renderers already emit repeated break nodes for Mermaid
  * HTML labels, so after HAST parsing and serialization those labels can expand
  * from one intended line break into four visible breaks. Collapse consecutive
  * `<br>` elements inside SVG foreignObject labels back to a single break.
@@ -142,11 +142,11 @@ export function collapseForeignObjectLineBreaks(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Ink-specific: hoist classDef inline colour styles into scoped CSS rules
+// Fixed-id SVGs: hoist classDef inline colour styles into scoped CSS rules
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * CSS properties that mermaid.ink bakes into inline style attributes when
+ * CSS properties that fixed-id SVGs carry as inline style attributes when
  * classDef blocks are applied to nodes.  These need to be lifted into the
  * scoped <style> block so that:
  *  a) Base-theme colours survive as CSS rules rather than as inline styles.
@@ -205,11 +205,11 @@ function childSelector(el: HastElement): string {
 }
 
 /**
- * Walks a parsed mermaid.ink SVG HAST tree and, for every `.node` group
+ * Walks the HAST tree of a fixed-id (`mermaid-svg`) SVG and, for every `.node` group
  * whose direct children carry inline colour styles (fill, stroke, color …),
  * generates scoped CSS rules and removes those inline colour declarations.
  *
- * mermaid.ink places classDef colours *only* as inline style attributes —
+ * These SVGs hold classDef colours *only* as inline style attributes —
  * they are absent from the SVG's embedded <style> block.  This function
  * converts them into proper CSS rules so that:
  *  - The base (light) theme colours come from CSS under `scopePrefix`.
@@ -222,9 +222,8 @@ function childSelector(el: HastElement): string {
  *                    theme or `[data-theme="dark"] #mermaid-abc123` for dark
  * @returns           A CSS string of generated rules (may be empty string)
  *
- * ⚠️  Call this ONLY on SVGs produced by mermaid.ink.
- *     Worker-produced SVGs use CSS class-based theming and must not be
- *     processed by this function.
+ * ⚠️  Call this ONLY on fixed-id SVGs. SVGs with per-render ids theme through
+ *     CSS classes and must not be processed by this function.
  */
 export function hoistInlineColorsToCss(
   root: HastRoot | HastElement,
@@ -303,11 +302,9 @@ export function parseSvgToHast(svgString: string): HastRoot {
  * Step 2: AST-Based ID & Reference Updates.
  * Safely renames the Mermaid-generated ID and all internal references (url(#...)).
  *
- * Handles both dash-separated and underscore-separated child IDs.
- * mermaid.ink uses underscore as separator for marker IDs
- * (e.g. `mermaid-svg_flowchart-v2-pointEnd`) while the Cloudflare Worker
- * uses dash-separated render IDs. Both patterns are handled here so marker
- * `url(#...)` references stay in sync with their `<marker id="...">` elements.
+ * Handles both dash-separated and underscore-separated child IDs (e.g.
+ * `mermaid-svg_flowchart-v2-pointEnd`), so marker `url(#...)` references stay
+ * in sync with their `<marker id="...">` elements.
  */
 export function updateHastIds(
   tree: HastRoot | HastElement,

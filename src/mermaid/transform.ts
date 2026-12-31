@@ -5,26 +5,19 @@
  *
  * ## Two transform strategies
  *
- * ### Worker strategy  (buildMergedThemeNodeWorker)
- * Used when SVGs come from the Cloudflare Worker.
- * The worker renders each theme independently using a dynamic `renderId`
- * (e.g. `res-light-9193`).  CSS inside each SVG is scoped to that id, so:
+ * ### Per-render-id SVGs  (buildMergedThemeNodeWorker)
+ * For SVGs whose CSS is scoped to a render id that differs per theme
+ * (e.g. `res-light-9193`):
  *   1. Strip the `renderId` prefix from CSS rules.
  *   2. Re-scope the first theme under `#mermaid-<stableId>` (no guard).
  *   3. Re-scope subsequent themes under `[data-theme="X"] #mermaid-<stableId>`.
  *   4. Merge all scoped blocks into a single <style> in the base SVG tree.
  *
- * ### Ink strategy  (buildMergedThemeNodeInk)
- * Used when SVGs come from mermaid.ink.
- * mermaid.ink always returns `id="mermaid-svg"` and scopes its <style> CSS to
- * `#mermaid-svg`. classDef colours are emitted ONLY as inline style attributes
- * on node elements (not in the <style> block), so they must be hoisted into
- * CSS rules before the inline declarations are removed.
- *
- * NOTE: mermaid.ink prepends a <style xmlns="...">@import url(...)</style>
- * element for Font Awesome BEFORE the main diagram <style> block. The main
- * style block is always the largest one. extractStyleText uses length-based
- * selection to reliably find the correct block regardless of ordering.
+ * ### Fixed-id SVGs  (buildMergedThemeNodeInk)
+ * For SVGs whose root id is always `mermaid-svg`. Their classDef colours exist
+ * only as inline style attributes, so they are hoisted into CSS rules before
+ * the inline declarations are removed. A Font Awesome @import <style> may
+ * precede the diagram <style>, so extractStyleText picks the longest block.
  *
  *   1. For each theme SVG, call hoistInlineColorsToCss() which:
  *        a. Walks every .node group and collects child elements with colour
@@ -38,8 +31,8 @@
  *   5. Merge hoisted rules + scoped block into one <style> in the base SVG.
  *   6. Rename the SVG root id to `mermaid-<stableId>` via updateHastIds.
  *
- * ### Service-aware dispatcher  (buildMergedThemeNode)
- * Accepts the `RenderService` value and delegates to the correct strategy.
+ * ### Dispatcher  (buildMergedThemeNode)
+ * Accepts the `RenderService` value and delegates to the matching strategy.
  */
 
 import type { Element as HastElement, Root as HastRoot } from "hast";
@@ -68,13 +61,9 @@ function extractSvgId(rawSvg: string): string | null {
  * Extracts the main diagram CSS from the SVG's <style> elements using the
  * already-parsed HAST tree.
  *
- * mermaid.ink prepends a separate <style xmlns="..."> element containing only
- * a Font Awesome @import before the actual diagram <style> block. Selecting
- * the first <style> therefore returns the wrong block. We select by longest
- * text content, which reliably identifies the diagram CSS regardless of order.
- *
- * The Worker path produces a single <style> element so the longest-wins
- * strategy is also safe there (no behaviour change).
+ * Some SVGs carry a separate <style> holding only a Font Awesome @import ahead
+ * of the diagram <style>, so selecting the first one returns the wrong block.
+ * The longest text content identifies the diagram CSS regardless of order.
  *
  * Accepts the already-parsed HAST root to avoid a redundant re-parse of the
  * raw SVG string.
@@ -157,7 +146,7 @@ function injectStyleBlock(svgEl: HastElement, css: string): void {
 /**
  * Normalises the SVG root element's intrinsic size.
  *
- * Mermaid (both the Cloudflare Worker and mermaid.ink) emits SVGs with
+ * Mermaid emits SVGs with
  * `width="100%"` and `style="max-width:<Xpx>"` to produce a responsive layout.
  * This representation has no concrete intrinsic pixel width: CSS `width: auto`
  * on a block-level SVG without a pixel width resolves to "fill available space"
@@ -218,12 +207,12 @@ function normalizesvgIntrinsicSize(svgEl: HastElement): void {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Worker strategy
+// Per-render-id strategy
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * Merges multiple per-theme SVGs produced by the Cloudflare Worker into a
- * single HAST <svg> with scoped multi-theme CSS.
+ * Merges per-theme SVGs whose CSS is scoped to a per-render id into a single
+ * HAST <svg> with scoped multi-theme CSS.
  */
 export async function buildMergedThemeNodeWorker(
   themes: Map<string, string>,
@@ -306,27 +295,25 @@ export async function buildMergedThemeNodeWorker(
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// mermaid.ink strategy
+// Fixed-id strategy
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
- * The fixed root id mermaid.ink always uses — it is NOT a dynamic render id.
- * CSS inside the SVG is already scoped to this literal string.
+ * The fixed root id of these SVGs — it is NOT a dynamic render id. Their CSS is
+ * already scoped to this literal string.
  */
 const MERMAID_INK_ROOT_ID = "mermaid-svg";
 
 /**
- * Transforms per-theme SVGs from mermaid.ink into a single HAST <svg> element
- * with CSS re-scoped and merged for all themes.
+ * Transforms per-theme SVGs with the fixed `mermaid-svg` root id into a single
+ * HAST <svg> element with CSS re-scoped and merged for all themes.
  *
- * Key difference from the Worker path: mermaid.ink places classDef colours
- * ONLY as inline style attributes on node elements — they are absent from the
- * <style> block.  hoistInlineColorsToCss() converts them to proper CSS rules
- * and strips the inline declarations, enabling the cascade to work correctly.
+ * Their classDef colours are inline style attributes only, absent from the
+ * <style> block: hoistInlineColorsToCss() turns them into CSS rules and strips
+ * the inline declarations so the cascade works.
  *
- * mermaid.ink also prepends a Font Awesome @import as the first <style>
- * element. extractStyleText uses longest-content selection to skip it and
- * return the actual diagram CSS.
+ * A Font Awesome @import may be the first <style> element; extractStyleText
+ * skips it by picking the longest one.
  */
 export async function buildMergedThemeNodeInk(
   themes: Map<string, string>,
@@ -361,7 +348,7 @@ export async function buildMergedThemeNodeInk(
       : `[data-theme="${themeName}"] #${targetId}`;
 
     // Rename before hoisting so generated ID-specific CSS points at the final
-    // SVG ids, not mermaid.ink's fixed `mermaid-svg-*` ids.
+    // SVG ids, not the fixed `mermaid-svg-*` ids.
     updateHastIds(themeRoot, MERMAID_INK_ROOT_ID, targetId);
 
     // Step 1 — Hoist classDef inline colour styles into CSS rules.
@@ -372,7 +359,7 @@ export async function buildMergedThemeNodeInk(
 
     // Step 2 — Scope the regular <style> CSS block extracted from the same
     // parse pass above. extractStyleText picks the largest <style> block,
-    // skipping the Font Awesome @import mermaid.ink prepends.
+    // skipping a leading Font Awesome @import.
     if (rawCss.trim()) {
       const strippedCss = stripRenderId(rawCss, MERMAID_INK_ROOT_ID);
       const { rootBlocks, otherCss } = splitRootRules(strippedCss);
@@ -421,7 +408,7 @@ export async function buildMergedThemeNodeInk(
  * PostCSS AST walker. This handles nested braces and comments correctly,
  * unlike a simple regex approach.
  *
- * mermaid.ink embeds `:root { --mermaid-font-family: ... }` which must NOT
+ * SVGs can embed `:root { --mermaid-font-family: ... }`, which must NOT
  * be scoped under `#<id>` — scoping `:root` has no effect and produces
  * invalid output like `#mermaid-abc :root { }`.
  */

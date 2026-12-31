@@ -1,5 +1,5 @@
 /**
- * build-context.ts — the render-time bridge (SPEC FR-M5 / FR-CACHE4).
+ * build-context.ts — the render-time bridge.
  *
  * `MermaidDiagram.astro` resolves a diagram that was prepared during the build.
  * That component may run in the SAME module instance as the build hook (dev /
@@ -59,8 +59,8 @@ const defaultManifestStore = (): DiagramCacheStore<RegisteredDiagram> =>
 /**
  * Resolve a prepared diagram by its source. `store` defaults to the disk
  * manifest adapter; pass a caller-owned store to share a custom cache backend
- * with the build hook (FR-CACHE4). The `code`→`stableId` normalization here is
- * identical to discovery (FR-M1a), which is what makes the lookup hit.
+ * with the build hook. The `code`→`stableId` normalization here is
+ * identical to discovery, which is what makes the lookup hit.
  */
 export function resolvePreparedMermaidDiagram(
   code: string,

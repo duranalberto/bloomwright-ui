@@ -16,7 +16,7 @@
 
      @source "../node_modules/bloomwright-ui/src";
 
-   Audit (BUI-008) — where each part is used:
+   Where each part is used:
      button  → <Button>, list/section-header CTAs, overlay close buttons (btn *)
      card    → <Callout> (.card.callout-card)
      badge   → <List> status pills (.badge)

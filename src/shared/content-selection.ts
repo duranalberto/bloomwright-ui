@@ -1,5 +1,5 @@
 /**
- * Content-selection contract (SPEC.md §6, ticket BMX-008).
+ * Content-selection contract.
  *
  * The Mermaid and ECharts integrations scan the project for source documents and
  * must decide WHICH documents' diagrams/charts to actually render and emit. That
@@ -24,10 +24,9 @@ export interface ContentSelection {
 export const identitySelection = (docs: SourceDocument[]): SourceDocument[] => docs;
 
 /**
- * Source-scan globs (SPEC §4.6 / FR-CFG). Controls WHICH files the build pre-scan
- * reads to discover fences and `defineMermaidDiagram()` calls. Injected so a
- * consumer with a different content layout can point the scan at its own roots
- * instead of the reference project's hardcoded `src/**` glob.
+ * Source-scan globs: WHICH files the build pre-scan reads to discover fences and
+ * `defineMermaidDiagram()` calls. Injected so a consumer can point the scan at
+ * its own content layout.
  */
 export interface SourceScanOptions {
   /** @default ["src/**\/*.{md,mdx,astro,ts,tsx}"] */

@@ -3,27 +3,15 @@
  *
  * Build-time diagram pipeline: registry, batch orchestration, and cache.
  *
- * ## Public API (consumed by integration.ts and plugin.ts)
- *   createPipeline(svgBus, manifestBus, themes, logger) → DiagramPipeline
- *   DiagramPipeline.prepareDiagrams(diagrams) → Promise<void>
- *   DiagramPipeline.getDiagram(stableId) → RegisteredDiagram | null
- *   DiagramPipeline.logBuildSummary(astroLogger?)
+ * All mutable state lives in a `DiagramPipeline` instance, created once per
+ * build by `createPipeline()`; there are no module-level singletons.
  *
- * ## Design
- * All mutable state is encapsulated in DiagramPipeline. Callers receive an
- * instance from createPipeline() and pass it through the integration hooks
- * via closure — no module-level singletons, no manual reset calls.
+ * Diagrams that miss the caches are collected for a debounce window and then
+ * handed to the render pipeline in chunks.
  *
- * Batch orchestration is tuned for the CloudflareWorker service (batched
- * POST). When MermaidInk is the active service it serialises its own
- * requests internally; the debounce here still coalesces diagram preparation
- * so the Ink renderer receives all diagrams in a single render() call.
- *
- * The production asset cache (config.site + assetHref) is checked ahead of
- * the render service whenever `site` is configured, so an already-published,
- * known-good SVG is reused instead of re-rendering — this is what keeps a
- * Worker outage from taking every diagram down with it. Set
- * MERMAID_DISABLE_REMOTE_CACHE=true to force a fresh render every build.
+ * With `site` configured and `remoteCache` enabled, an SVG already published at
+ * that origin is reused instead of rendered again. Set `remoteCache: false` to
+ * render everything that misses the local caches.
  */
 
 import type { AstroIntegrationLogger } from "astro";
@@ -53,7 +41,7 @@ import {
 
 /** Fully-resolved build-time config threaded from the integration factory. */
 export interface PipelineConfig {
-  /** Caller-owned external render pipeline (SPEC §4.7). */
+  /** Caller-owned render pipeline. */
   render: MermaidRenderPipeline;
   /**
    * True when `render` is the built-in fixture pipeline (no caller pipeline was

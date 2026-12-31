@@ -2,10 +2,10 @@
 /**
  * MermaidDiagramWrapper.astro
  *
- * MDX component replacement for `.mermaid-diagram-container` nodes emitted by
- * the Sätteri Mermaid plugin. Diagrams render as static SVG assets so the page
- * remains readable without JavaScript; the custom element only keeps the Open
- * link aligned with the active theme.
+ * Markup for `<MermaidDiagram>`: the inline SVG figure, the open and expand
+ * actions, and the popover. The diagram is readable without JavaScript. The
+ * custom element keeps the Open link aligned with the active theme and clones
+ * the figure into the popover when it opens.
  */
 
 interface Props {
@@ -19,21 +19,12 @@ const { class: className, "data-diagram-svg": diagramSvgB64, ...rest } =
 const isDiagram =
   className?.split(/\s+/).includes("mermaid-diagram-container") ?? false;
 
-// Inline SVG markup (base64-encoded by the Sätteri plugin). Rendering it inline
-// — rather than as an <img> — makes the diagram's label text selectable and
-// lets its multi-theme CSS follow the page theme. The expand popover clones this
-// same figure at runtime, so only one copy ships in the HTML.
-// Collapse each run of line-break tags in a label down to a single `<br/>`.
-// Mermaid authors one break per line as `<br></br>`, a single break when the
-// asset is read as XML (the standalone .svg file). But this SVG is built with
-// `hast-util-from-html`, whose HTML parsing of the `<foreignObject>` content
-// turns the void `<br>` plus its stray `</br>` end tag into TWO `<br>` nodes —
-// so the inlined markup arrives here as `<br/><br/>` and every 2-line label
-// renders as 3 lines that overflow and clip inside its fixed foreignObject box
-// (only the first line stays visible). Collapsing consecutive break tags makes
-// the inlined copy render identically to the standalone asset, without
-// re-rendering it. The run regex also absorbs the raw `<br></br>` form so the
-// fix holds whichever way the SVG reaches this component.
+// Inline SVG markup, base64-encoded by MermaidDiagram.astro. Inline rather than
+// <img> so label text is selectable and the multi-theme CSS follows the page
+// theme. The popover clones this figure at runtime, so only one copy ships.
+//
+// Runs of line-break tags collapse to one `<br/>`: HTML parsing reads
+// `<br></br>` as two breaks, which would clip labels in their fixed-size boxes.
 const diagramSvg =
   typeof diagramSvgB64 === "string" && diagramSvgB64.length > 0
     ? Buffer.from(diagramSvgB64, "base64")
@@ -61,10 +52,9 @@ const diagramLabel = `${diagramType.charAt(0).toUpperCase()}${diagramType.slice(
 const popoverId = `diagram-popover-${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
 const popoverTitleId = `${popoverId}-title`;
 
-// Intrinsic diagram dimensions (from the SVG viewBox, emitted by the Mermaid
-// Sätteri plugin). Used to stamp an explicit aspect ratio on the images so the
-// expand popover can fit them to the viewport without relying on the assets'
-// unreliable intrinsic sizes.
+// Intrinsic diagram dimensions (from the SVG viewBox). Used to stamp an explicit
+// aspect ratio on the images so the expand popover can fit them to the viewport
+// without relying on the assets' unreliable intrinsic sizes.
 //
 // The landscape popover suits mid-ratio diagrams, but the extremes fit poorly:
 // a very wide diagram fitted to width becomes a thin strip, and a very tall one

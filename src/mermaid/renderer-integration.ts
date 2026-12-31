@@ -60,25 +60,24 @@ export interface MermaidBatchingOptions {
 
 export interface MermaidRendererOptions extends ContentSelection {
   /**
-   * Caller-owned external render pipeline (SPEC §4.7). Turns diagram text into
-   * themed SVGs — e.g. a Cloudflare Worker / mermaid.ink client. Omit it and the
-   * build emits deterministic fixtures with no network, after a warning —
-   * suitable for dev/tests only.
+   * Caller-owned render pipeline: turns diagram text into themed SVGs. Omit it
+   * and the build emits deterministic fixtures with no network, after a
+   * warning — suitable for dev/tests only.
    */
   render?: MermaidRenderPipeline;
   /** Branded palettes keyed by `[data-theme]` name (e.g. "light", "dark"). */
   themes?: Map<string, MermaidPalette>;
-  /** Worker batching/rate-limit tuning. */
+  /** Batching and rate-limit tuning. */
   batching?: MermaidBatchingOptions;
   /** Glob roots for the build pre-scan. */
   sources?: SourceScanOptions;
-  /** Caller-owned cache backend (SPEC §4.7). Omit → built-in disk adapter. */
+  /** Caller-owned cache backend. Omit → built-in disk adapter. */
   cache?: CacheStoreFactory;
   /** Extra salt mixed into the cache version on top of RENDERER_VERSION. */
   cacheVersion?: string;
   /** Reuse already-published SVGs from `config.site`. @default true */
   remoteCache?: boolean;
-  /** Verbose build logging. */
+  /** Only changes the "Debug logging" line printed at start. */
   debug?: boolean;
 }
 
@@ -148,7 +147,7 @@ export function mermaidRenderer(
       logger.warn(
         "No render pipeline provided (mermaidRenderer.render) — emitting " +
           `${seen.size} development fixture(s) with no network. Pass a ` +
-          "MermaidRenderPipeline for production SVGs (see examples/reference/).",
+          "MermaidRenderPipeline for production SVGs (see the README).",
       );
     }
 

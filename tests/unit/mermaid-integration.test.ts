@@ -32,7 +32,7 @@ describe("collectMermaidDiagrams (discovery + static contract)", () => {
       astroWithDefines(sharedCode),
     ]);
 
-    // shared appears as both a fence and a define → one entry (FR-M1a).
+    // shared appears as both a fence and a define → one entry.
     expect(diagrams.size).toBe(2);
     expect(diagrams.get(getMermaidStableId(sharedCode))).toBe(sharedCode);
     expect(diagrams.get(getMermaidStableId(componentOnly))).toBe(componentOnly);
@@ -52,7 +52,7 @@ describe("collectMermaidDiagrams (discovery + static contract)", () => {
     expect([...viaFence.keys()]).toEqual([...viaDefine.keys()]);
   });
 
-  it("rejects a dynamic (interpolated) defineMermaidDiagram() call (FR-M1)", () => {
+  it("rejects a dynamic (interpolated) defineMermaidDiagram() call", () => {
     expect(() =>
       collectMermaidDiagrams([
         {

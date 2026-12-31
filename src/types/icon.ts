@@ -4,8 +4,6 @@
  *
  * This type is the canonical contract owned by bloomwright-ui. bloomwright-mdx imports it
  * from here so fenced markup and rendered components agree on icon shape.
- *
- * Ported verbatim from the source project's `src/types/icon.ts`.
  */
 export interface Icon {
   text: string;

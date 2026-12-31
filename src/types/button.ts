@@ -1,15 +1,12 @@
 /**
  * Button type contract for the <Button> primitive.
  *
- * Reconciliation note (ticket BUI-002): these unions are ported verbatim from
- * the source project's `src/types/button.ts`. They carry the DaisyUI `btn-`
- * prefix so the <Button> component can apply a member directly as a class
- * (e.g. `class:list={["btn", variant, size]}`) with no lookup table. This is
- * the authoritative shape both applications and bloomwright-mdx compile against.
+ * The unions carry the DaisyUI `btn-` prefix so <Button> can apply a member
+ * directly as a class, with no lookup table.
  *
- * - `ButtonVariant` includes `btn-outline` (a modifier the source treats as a
- *   first-class variant) and every DaisyUI semantic color.
- * - `ButtonSize` covers `btn-xs … btn-lg`; the source does not use `btn-xl`.
+ * - `ButtonVariant` includes `btn-outline` as a first-class variant alongside
+ *   the DaisyUI semantic colors.
+ * - `ButtonSize` covers `btn-xs … btn-lg`.
  */
 export type ButtonVariant =
   | "btn-neutral"

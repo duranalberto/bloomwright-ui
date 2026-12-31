@@ -1,7 +1,7 @@
 # bloomwright-ui — Agent Instructions
 
 > Keep this file **≤ 110 lines / ≤ 5 KB**. Paired with 1-line `CLAUDE.md` (`@AGENTS.md`).
-> Put detailed doc navigation in `docs/README.md`.
+> `README.md` is the reference for usage, exports, options and cache behaviour.
 
 ## Mission & Core Boundaries
 
@@ -44,20 +44,16 @@ cd examples && npm run build && npm run check
 
 ## Task → Doc Routing (Read Selectively)
 
-Do not read `docs/` or specs in bulk. Locate headings with `rg -n` and read only the relevant section:
+Do not read docs in bulk. Locate headings with `rg -n` and read only the relevant section:
 
-| Read | When the task |
-| :--- | :--- |
-| `docs/README.md` | needs to locate repository documentation or the `examples/` smoke app |
-| `README.md` | checks package overview, `exports` map entrypoints, or usage examples |
-| `SPEC.md` | modifies public API contracts, render-core ports, or boundary rules (`NFR1`) |
-| `EPIC.md` | checks milestone status (`BUI-*`) or remaining release deliverables |
-| `../GROUP.md` | assesses cross-repo boundaries with `bloomwright-mdx` or `albertoduran` |
+| Read          | When the task                                                                              |
+| :------------ | :----------------------------------------------------------------------------------------- |
+| `README.md`   | checks the `exports` map, usage, Mermaid options, cache rules or the `examples/` smoke app |
+| `../GROUP.md` | assesses cross-repo boundaries with `bloomwright-mdx` or `albertoduran`                    |
 
 ## Context Discipline
 
 - Search with `rg` scoped to `src/`, `tests/`, or `scripts/`.
 - Never read `package-lock.json`, `node_modules/`, `dist/`, `.astro/`, `coverage/`, or `.pipeline/`.
 - Use `npx vitest run --reporter=dot` for concise test output.
-- Read bounded line ranges for `SPEC.md` / `EPIC.md` instead of loading large specs whole unless needed.
 - Follow `.workspace/standards/git.md` (Conventional Commits enforced by `.git/hooks/commit-msg`, `<type>/<kebab-slug>` branches).
